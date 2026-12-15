@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài Kiểm Tra Trắc Nghiệm QPAN 11 - Ôn Tập Cuối Kì I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .question-card {
+      scroll-margin-top: 132px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hiệu ứng lan tỏa nhẹ trên màn hình khởi động */
+    @keyframes gentleRadar {
+      0% {
+        transform: scale(0.88);
+        opacity: 0.7;
+      }
+      75% {
+        transform: scale(1.55);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.55);
+        opacity: 0;
+      }
+    }
+    .radar-pulse {
+      animation: gentleRadar 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .radar-pulse-delayed {
+      animation: gentleRadar 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+    }
+
+    /* Hiệu ứng lan tỏa ánh sáng khi bấm Bắt đầu / Làm lại bài */
+    @keyframes startWaveExpand {
+      0% {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(0.15);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(3.2);
+      }
+    }
+    .start-wave-ring {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 46vmax;
+      height: 46vmax;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.36) 0%, rgba(14, 165, 233, 0.14) 55%, transparent 75%);
+      pointer-events: none;
+      z-index: 60;
+      animation: startWaveExpand 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Danh sách câu hỏi xuất hiện lần lượt mượt mà */
+    @keyframes cardStaggerIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .card-enter-anim {
+      opacity: 0;
+      animation: cardStaggerIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Nảy nhẹ nút đáp án khi được chọn */
+    @keyframes optionBounce {
+      0% {
+        transform: scale(0.98);
+      }
+      45% {
+        transform: scale(1.015);
+      }
+      75% {
+        transform: scale(0.996);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    .option-bounce-anim {
+      animation: optionBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Hiệu ứng gợn sóng (ripple) khi bấm chọn đáp án */
+    @keyframes rippleWave {
+      0% {
+        transform: translate(-50%, -50%) scale(0.1);
+        opacity: 0.48;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+    .ripple-effect {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.12) 70%, transparent 100%);
+      pointer-events: none;
+      animation: rippleWave 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Đốm sáng nhỏ bay lên xung quanh khi chọn đáp án */
+    @keyframes sparkFloatUp {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.25);
+      }
+    }
+    .spark-dot {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 65;
+      animation: sparkFloatUp 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Nháy nhẹ ô số câu trên bảng điều hướng nhanh */
+    @keyframes navCellBlink {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+      }
+      50% {
+        transform: scale(1.2);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+    .nav-cell-blink {
+      animation: navCellBlink 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Hiệu ứng pháo giấy chúc mừng khi đạt >= 8 điểm */
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift), 105vh, 0) rotate(680deg);
+      }
+    }
+    .confetti-bit {
+      position: fixed;
+      top: 0;
+      width: 9px;
+      height: 13px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 70;
+      animation: confettiFall var(--dur) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- 1. Màn hình khởi động gọn gàng -->
+  <div id="startOverlay" class="fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="relative w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 text-center">
+      <!-- Biểu tượng kèm hiệu ứng lan tỏa nhẹ -->
+      <div class="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
+        <span class="radar-pulse absolute inset-0 rounded-full border-2 border-emerald-400/60"></span>
+        <span class="radar-pulse-delayed absolute inset-0 rounded-full border-2 border-sky-400/50"></span>
+        <div class="relative w-16 h-16 rounded-2xl bg-emerald-600 text-white shadow-md flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+      </div>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+        Đề Cương Ôn Tập Cuối Kì I • QPAN 11
+      </span>
+
+      <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Kiểm Tra Trắc Nghiệm QPAN 11
+      </h2>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Gồm đầy đủ <strong>60 câu hỏi</strong>: Bài 4 (Câu 1–20), Bài 5 (Câu 21–40) và Bài 6 (Câu 41–60). Có chấm điểm tự động, giải thích chi tiết và lưu lịch sử làm bài.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 mt-6 text-center">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-base font-extrabold text-emerald-700">60 Câu</div>
+          <div class="text-xs text-slate-500 mt-0.5">Đề cương đầy đủ</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-base font-extrabold text-sky-700">3 Bài học</div>
+          <div class="text-xs text-slate-500 mt-0.5">Bài 4, Bài 5, Bài 6</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-base font-extrabold text-amber-700">Thang 10</div>
+          <div class="text-xs text-slate-500 mt-0.5">Chấm điểm tức thì</div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button
+          id="startBtn"
+          type="button"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm sm:text-base shadow-md transition cursor-pointer"
+        >
+          Bắt đầu làm bài
+        </button>
+        <button
+          id="startSoundBtn"
+          type="button"
+          class="w-full sm:w-auto px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+        >
+          <span id="startSoundText">🔊 Âm thanh: Bật</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh đầu trang cố định -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base md:text-lg font-extrabold text-slate-900 truncate">
+            Trắc Nghiệm QPAN Lớp 11 - Ôn Tập Cuối Kì I
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            60 câu hỏi • Bài 4 (1-20), Bài 5 (21-40), Bài 6 (41-60)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-xs sm:text-sm">
+          <span class="text-slate-500 hidden sm:inline">Thời gian:</span>
+          <span id="timerDisplay" class="font-mono font-bold text-slate-900">00:00</span>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <span class="text-slate-500">Đã làm:</span>
+          <span id="answeredCountDisplay" class="font-bold text-emerald-700">0/60</span>
+        </div>
+
+        <button
+          id="soundToggleBtn"
+          type="button"
+          title="Bật/tắt âm thanh"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer"
+        >
+          <span id="headerSoundIcon">🔊</span>
+        </button>
+
+        <button
+          id="submitBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-xs transition cursor-pointer"
+        >
+          Nộp bài
+        </button>
+
+        <button
+          id="retakeBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-slate-800 font-semibold text-xs sm:text-sm border border-slate-300 transition cursor-pointer"
+        >
+          Làm lại bài
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh tiến độ -->
+    <div class="w-full h-1.5 bg-slate-100">
+      <div id="progressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Hộp thoại xác nhận tùy chỉnh -->
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Xác nhận</h3>
+      <p id="modalMessage" class="mt-2 text-sm text-slate-600 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm cursor-pointer">
+          Quay lại làm tiếp
+        </button>
+        <button id="modalOkBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">
+          Nộp luôn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Cột trái: Kết quả + Bộ lọc + 60 câu hỏi -->
+    <section class="lg:col-span-8 space-y-5">
+      <!-- Bảng kết quả sau khi nộp -->
+      <div id="resultPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              Kết quả chấm điểm tự động
+            </span>
+            <h2 class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">
+              Tổng kết bài kiểm tra
+            </h2>
+            <p id="resultNote" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button
+              id="viewWrongBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Xem câu sai
+            </button>
+            <button
+              id="resultRetakeBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Làm lại bài
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 text-center">
+            <div class="text-xs font-semibold text-emerald-800">Điểm thang 10</div>
+            <div id="scoreDisplay" class="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-700">0.00</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center">
+            <div class="text-xs font-semibold text-slate-500">Số câu đúng</div>
+            <div id="correctDisplay" class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">0/60</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center">
+            <div class="text-xs font-semibold text-slate-500">Tỷ lệ %</div>
+            <div id="percentDisplay" class="mt-1 text-2xl sm:text-3xl font-extrabold text-sky-700">0%</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center">
+            <div class="text-xs font-semibold text-slate-500">Thời gian làm</div>
+            <div id="finishTimeDisplay" class="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-700">00:00</div>
+          </div>
+        </div>
+
+        <!-- Bảng thống kê điểm từng bài -->
+        <div class="mt-6">
+          <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3">
+            Thống kê điểm theo từng bài
+          </h3>
+          <div id="lessonBreakdown" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Thanh lọc -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs sm:text-sm font-bold text-slate-700">Lọc câu hỏi:</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition cursor-pointer">
+              Tất cả (60)
+            </button>
+            <button type="button" data-filter="bai4" class="filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bài 4 (1-20)
+            </button>
+            <button type="button" data-filter="bai5" class="filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bài 5 (21-40)
+            </button>
+            <button type="button" data-filter="bai6" class="filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              Bài 6 (41-60)
+            </button>
+            <button id="wrongFilterTab" type="button" data-filter="wrong" class="filter-tab hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer">
+              Câu sai (<span id="wrongCountBadge">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách 60 câu hỏi -->
+      <div id="questionsList" class="space-y-4"></div>
+
+      <!-- Nút nộp bài cuối danh sách -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-sm text-slate-600">
+          Đã hoàn thành <strong id="footerAnsweredCount" class="text-slate-900">0</strong>/60 câu hỏi.
+        </div>
+        <button id="footerSubmitBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition cursor-pointer">
+          Nộp bài &amp; Chấm điểm
+        </button>
+      </div>
+    </section>
+
+    <!-- Cột phải: Bảng điều hướng nhanh 60 câu & Lịch sử làm bài -->
+    <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+            Điều hướng nhanh (60 câu)
+          </h2>
+          <span class="text-xs text-slate-500">Bấm để nhảy tới câu</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 mb-3 pb-3 border-b border-slate-100">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+            Chưa làm
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>
+            Đã chọn / Đúng
+          </span>
+          <span id="navWrongLegend" class="hidden items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span>
+            Sai
+          </span>
+        </div>
+
+        <div id="navGrid" class="grid grid-cols-10 gap-1.5 max-h-64 overflow-y-auto custom-scrollbar pr-1"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+              Lịch sử làm bài
+            </h2>
+            <p class="text-xs text-slate-500">Lưu tự động trên trình duyệt</p>
+          </div>
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+          >
+            Xóa lịch sử
+          </button>
+        </div>
+
+        <div id="historyContainer" class="space-y-2.5 max-h-80 overflow-y-auto custom-scrollbar pr-1"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 text-center text-xs text-slate-500 px-4">
+    Bài kiểm tra trắc nghiệm QPAN 11 • Đề cương ôn tập cuối kì I (60 câu: Bài 4, Bài 5, Bài 6)
+  </footer>
+
+  <script>
+    const QUESTIONS = [
+      // BÀI 4: CÂU 1 - 20
+      {
+        id: 1,
+        topic: "bai4",
+        question: "Theo quy định của pháp luật Việt Nam, môi trường bao gồm những yếu tố nào sau đây?",
+        options: {
+          A: "Chỉ các yếu tố tự nhiên như đất, nước, không khí, sinh vật tồn tại khách quan ngoài ý muốn con người.",
+          B: "Các yếu tố vật chất tự nhiên và nhân tạo quan hệ mật thiết với nhau, bao quanh con người.",
+          C: "Các công trình kiến trúc, khu công nghiệp, đô thị và hạ tầng kỹ thuật do con người xây dựng nên.",
+          D: "Toàn bộ tài nguyên khoáng sản dưới lòng đất và nguồn lợi thủy hải sản trên vùng biển quốc gia."
+        },
+        answer: "B",
+        explanation: "Môi trường gồm các yếu tố vật chất tự nhiên và nhân tạo quan hệ mật thiết với nhau, bao quanh con người."
+      },
+      {
+        id: 2,
+        topic: "bai4",
+        question: "Hành vi vi phạm pháp luật về bảo vệ môi trường được chia thành hai nhóm chính nào?",
+        options: {
+          A: "Vi phạm quy tắc đạo đức cộng đồng và vi phạm kỷ luật nội bộ của cơ quan, doanh nghiệp.",
+          B: "Vi phạm hợp đồng dân sự về tài nguyên và vi phạm quy định hành chính trong kinh doanh.",
+          C: "Tội phạm về môi trường và vi phạm hành chính về bảo vệ môi trường.",
+          D: "Hành vi gây suy thoái tài nguyên thiên nhiên và hành vi làm biến đổi khí hậu toàn cầu."
+        },
+        answer: "C",
+        explanation: "Gồm hai nhóm chính là tội phạm về môi trường và vi phạm hành chính về bảo vệ môi trường."
+      },
+      {
+        id: 3,
+        topic: "bai4",
+        question: "Điểm khác biệt cơ bản nhất giữa tội phạm về môi trường và vi phạm hành chính về bảo vệ môi trường là gì?",
+        options: {
+          A: "Tính chất và mức độ nguy hiểm cho xã hội của hành vi vi phạm.",
+          B: "Thời gian và địa điểm cụ thể mà chủ thể thực hiện hành vi vi phạm.",
+          C: "Độ tuổi của cá nhân trực tiếp thực hiện hành vi gây hại cho môi trường.",
+          D: "Ngành nghề kinh doanh của tổ chức, doanh nghiệp có hành vi vi phạm."
+        },
+        answer: "A",
+        explanation: "Tội phạm có tính chất và mức độ nguy hiểm cho xã hội lớn hơn, bị xử lý theo pháp luật hình sự."
+      },
+      {
+        id: 4,
+        topic: "bai4",
+        question: "Dấu hiệu pháp lý nào sau đây là bắt buộc đối với mọi hành vi vi phạm pháp luật bảo vệ môi trường?",
+        options: {
+          A: "Phải gây ra thiệt hại vật chất trực tiếp và đo đếm được ngay lập tức bằng tiền.",
+          B: "Chủ thể thực hiện hành vi bắt buộc phải là các doanh nghiệp sản xuất công nghiệp lớn.",
+          C: "Hành vi phải diễn ra liên tục trong thời gian dài từ sáu tháng trở lên mới bị xem xét.",
+          D: "Tính trái pháp luật, có lỗi của chủ thể và xâm hại đến các quan hệ bảo vệ môi trường."
+        },
+        answer: "D",
+        explanation: "Mọi hành vi vi phạm pháp luật đều có tính trái pháp luật, có lỗi, chủ thể có trách nhiệm pháp lý và xâm hại khách thể được bảo vệ."
+      },
+      {
+        id: 5,
+        topic: "bai4",
+        question: "Đặc điểm nào phản ánh rõ nét nhất thủ đoạn hoạt động của các đối tượng vi phạm pháp luật bảo vệ môi trường hiện nay?",
+        options: {
+          A: "Công khai thực hiện hành vi vào ban ngày tại các khu vực đông dân cư sinh sống.",
+          B: "Tinh vi, có tổ chức, thường lợi dụng kẽ hở pháp luật và công nghệ để che giấu hành vi.",
+          C: "Chỉ diễn ra đơn lẻ, tự phát ở một vài địa phương có địa hình miền núi hiểm trở.",
+          D: "Dễ dàng phát hiện bằng mắt thường mà không cần đến các thiết bị quan trắc chuyên dụng."
+        },
+        answer: "B",
+        explanation: "Thủ đoạn ngày càng tinh vi, có tổ chức, thường lợi dụng kẽ hở pháp luật hoặc thủ thuật kỹ thuật để che giấu."
+      },
+      {
+        id: 6,
+        topic: "bai4",
+        question: "Vì sao hậu quả của các hành vi vi phạm pháp luật về bảo vệ môi trường thường mang tính nghiêm trọng và lâu dài?",
+        options: {
+          A: "Vì chi phí mua sắm trang thiết bị thu gom rác thải sinh hoạt luôn ở mức rất cao.",
+          B: "Vì người dân không có nhu cầu sử dụng các nguồn tài nguyên thiên nhiên tại địa phương.",
+          C: "Khó khắc phục hoàn toàn, tác động lan tỏa rộng và ảnh hưởng nhiều thế hệ.",
+          D: "Vì các hệ sinh thái tự nhiên hoàn toàn không có khả năng tự phục hồi sau tác động."
+        },
+        answer: "C",
+        explanation: "Tác động môi trường thường lan rộng, khó khắc phục triệt để và ảnh hưởng kéo dài qua nhiều thế hệ."
+      },
+      {
+        id: 7,
+        topic: "bai4",
+        question: "Nguyên nhân chủ quan trực tiếp dẫn đến tình trạng nhiều doanh nghiệp cố tình xả thải chưa qua xử lý ra môi trường là gì?",
+        options: {
+          A: "Chạy theo lợi nhuận tối đa, muốn cắt giảm chi phí đầu tư và vận hành hệ thống xử lý chất thải.",
+          B: "Chưa có bất kỳ văn bản pháp luật nào quy định về tiêu chuẩn xả thải trong sản xuất.",
+          C: "Thị trường trong nước hoàn toàn không có các công nghệ xử lý nước thải và khí thải.",
+          D: "Các cơ quan báo chí không quan tâm đưa tin về các vụ việc ô nhiễm môi trường."
+        },
+        answer: "A",
+        explanation: "Vì lợi nhuận và muốn tiết kiệm chi phí xử lý chất thải, một số cơ sở cố tình xả thải trái phép."
+      },
+      {
+        id: 8,
+        topic: "bai4",
+        question: "Đâu là nguyên nhân thuộc về công tác quản lý nhà nước làm gia tăng vi phạm pháp luật bảo vệ môi trường?",
+        options: {
+          A: "Điều kiện thời tiết, khí hậu diễn biến bất thường gây khó khăn cho sản xuất nông nghiệp.",
+          B: "Tốc độ gia tăng dân số cơ học tại các đô thị lớn vượt quá dự báo ban đầu.",
+          C: "Công tác thanh tra, kiểm tra, giám sát ở một số nơi còn lỏng lẻo, chế tài xử phạt chưa đủ sức răn đe.",
+          D: "Nguồn vốn đầu tư nước ngoài vào lĩnh vực công nghiệp chế biến ngày càng mở rộng."
+        },
+        answer: "C",
+        explanation: "Thanh tra, kiểm tra, giám sát chưa chặt chẽ hoặc chế tài chưa đủ mạnh là nguyên nhân thuộc về quản lý."
+      },
+      {
+        id: 9,
+        topic: "bai4",
+        question: "Hành vi nào sau đây là biểu hiện của vi phạm pháp luật về bảo vệ môi trường trong lĩnh vực quản lý chất thải?",
+        options: {
+          A: "Phân loại rác thải sinh hoạt tại nguồn thành rác hữu cơ và rác tái chế theo hướng dẫn.",
+          B: "Chôn, lấp, đổ, thải chất thải nguy hại không đúng quy định về bảo vệ môi trường.",
+          C: "Ký hợp đồng chuyển giao chất thải công nghiệp cho đơn vị có đủ giấy phép xử lý.",
+          D: "Đầu tư xây dựng hệ thống quan trắc nước thải tự động, liên tục tại nhà máy sản xuất."
+        },
+        answer: "B",
+        explanation: "Chôn, lấp, đổ, thải chất thải nguy hại sai quy định là hành vi vi phạm pháp luật về quản lý chất thải."
+      },
+      {
+        id: 10,
+        topic: "bai4",
+        question: "Hành vi nào dưới đây xâm phạm trực tiếp đến các quy định về bảo vệ đa dạng sinh học?",
+        options: {
+          A: "Trồng rừng phủ xanh đất trống, đồi trọc tại khu vực đầu nguồn các con sông lớn.",
+          B: "Thành lập các khu bảo tồn thiên nhiên và vườn quốc gia để bảo vệ nguồn gen quý.",
+          C: "Khai thác thủy sản đúng mùa vụ, sử dụng ngư cụ có kích thước mắt lưới theo quy định.",
+          D: "Săn bắt, giết, nuôi, nhốt, vận chuyển, buôn bán trái phép động vật thuộc danh mục nguy cấp, quý, hiếm."
+        },
+        answer: "D",
+        explanation: "Săn bắt, nuôi nhốt, vận chuyển, buôn bán trái phép động vật nguy cấp, quý, hiếm xâm hại trực tiếp đa dạng sinh học."
+      },
+      {
+        id: 11,
+        topic: "bai4",
+        question: "Mục đích cốt lõi của công tác phòng ngừa vi phạm pháp luật về bảo vệ môi trường là gì?",
+        options: {
+          A: "Ngăn chặn, hạn chế không để hành vi vi phạm xảy ra và loại trừ các nguyên nhân, điều kiện của vi phạm.",
+          B: "Chỉ tập trung thu tiền phạt hành chính để bổ sung nguồn thu cho ngân sách địa phương.",
+          C: "Hạn chế tối đa việc phát triển các ngành công nghiệp nặng và khai thác khoáng sản.",
+          D: "Thay thế hoàn toàn vai trò xét xử của Tòa án trong các vụ án hình sự về môi trường."
+        },
+        answer: "A",
+        explanation: "Phòng ngừa nhằm ngăn chặn vi phạm xảy ra và loại bỏ nguyên nhân, điều kiện làm phát sinh vi phạm."
+      },
+      {
+        id: 12,
+        topic: "bai4",
+        question: "Biện pháp nào được coi là giải pháp nền tảng, mang tính lâu dài để nâng cao ý thức chấp hành pháp luật bảo vệ môi trường trong cộng đồng?",
+        options: {
+          A: "Đình chỉ hoạt động vô thời hạn đối với tất cả các cơ sở sản xuất gần khu dân cư.",
+          B: "Đẩy mạnh tuyên truyền, phổ biến, giáo dục pháp luật về bảo vệ môi trường sâu rộng trong toàn dân.",
+          C: "Tăng cường nhập khẩu các loại nguyên liệu thô từ nước ngoài thay cho khai thác trong nước.",
+          D: "Yêu cầu mọi hộ gia đình tự đầu tư xây dựng trạm xử lý nước thải quy mô công nghiệp."
+        },
+        answer: "B",
+        explanation: "Tuyên truyền, phổ biến và giáo dục pháp luật là nền tảng lâu dài để nâng cao ý thức tự giác của cộng đồng."
+      },
+      {
+        id: 13,
+        topic: "bai4",
+        question: "Công cụ quản lý nào giúp cơ quan nhà nước dự báo và ngăn ngừa tác động xấu đến môi trường ngay từ giai đoạn chuẩn bị dự án đầu tư?",
+        options: {
+          A: "Tổ chức lấy ý kiến nhận xét sau khi nhà máy đã đi vào hoạt động ổn định được năm năm.",
+          B: "Chỉ kiểm tra sổ sách kế toán và báo cáo tài chính hằng năm của chủ đầu tư dự án.",
+          C: "Thực hiện nghiêm công tác đánh giá tác động môi trường (ĐTM) và cấp giấy phép môi trường.",
+          D: "Khuyến khích doanh nghiệp tự nguyện đóng góp quỹ từ thiện tại địa phương nơi đặt dự án."
+        },
+        answer: "C",
+        explanation: "Đánh giá tác động môi trường (ĐTM) và cấp giấy phép môi trường giúp dự báo, ngăn ngừa tác động xấu ngay từ đầu."
+      },
+      {
+        id: 14,
+        topic: "bai4",
+        question: "Trong công tác đấu tranh chống vi phạm pháp luật bảo vệ môi trường, lực lượng nào giữ vai trò nòng cốt, chuyên trách của Công an nhân dân?",
+        options: {
+          A: "Lực lượng Cảnh sát giao thông đường bộ và đường sắt.",
+          B: "Lực lượng Cảnh sát phòng cháy, chữa cháy và cứu nạn, cứu hộ.",
+          C: "Lực lượng Cảnh sát quản lý hành chính về trật tự xã hội.",
+          D: "Lực lượng Cảnh sát phòng, chống tội phạm về môi trường."
+        },
+        answer: "D",
+        explanation: "Lực lượng Cảnh sát phòng, chống tội phạm về môi trường là lực lượng chuyên trách, nòng cốt của Công an nhân dân."
+      },
+      {
+        id: 15,
+        topic: "bai4",
+        question: "Khi chủ thể thực hiện hành vi vi phạm hành chính về bảo vệ môi trường, ngoài hình thức phạt tiền, cơ quan có thẩm quyền có thể áp dụng biện pháp khắc phục hậu quả nào?",
+        options: {
+          A: "Buộc khôi phục lại tình trạng môi trường ban đầu đã bị thay đổi do vi phạm gây ra.",
+          B: "Tịch thu toàn bộ tài sản cá nhân của người thân trong gia đình người vi phạm.",
+          C: "Cấm người vi phạm tham gia mọi hoạt động giao dịch dân sự trong suốt mười năm.",
+          D: "Buộc doanh nghiệp chuyển toàn bộ quyền sở hữu nhà máy cho cơ quan thanh tra."
+        },
+        answer: "A",
+        explanation: "Buộc khôi phục tình trạng môi trường ban đầu hoặc thực hiện biện pháp khắc phục ô nhiễm là biện pháp khắc phục hậu quả phổ biến."
+      },
+      {
+        id: 16,
+        topic: "bai4",
+        question: "Tình huống: Công ty X lén lút lắp đặt đường ống ngầm xả trực tiếp nước thải công nghiệp chứa hóa chất vượt quy chuẩn nhiều lần ra sông lớn, gây cá chết hàng loạt. Hành vi này có thể dẫn đến hậu quả pháp lý nào?",
+        options: {
+          A: "Chỉ bị nhắc nhở, phê bình trên hệ thống loa truyền thanh của xã, phường nơi đặt nhà máy.",
+          B: "Bị truy cứu trách nhiệm hình sự về tội gây ô nhiễm môi trường nếu đủ yếu tố cấu thành tội phạm.",
+          C: "Được miễn trách nhiệm pháp lý nếu công ty cam kết không tái phạm trong vòng sáu tháng tới.",
+          D: "Chỉ cần nộp một khoản phí bảo vệ môi trường thông thường như các cơ sở xả thải đạt chuẩn."
+        },
+        answer: "B",
+        explanation: "Xả thải vượt quy chuẩn gây ô nhiễm nghiêm trọng, thiệt hại lớn có thể bị truy cứu trách nhiệm hình sự."
+      },
+      {
+        id: 17,
+        topic: "bai4",
+        question: "Tình huống: Trên đường đi học về, Nam phát hiện một xe tải đang lén đổ trộm chất thải công nghiệp xuống khu đất trống ven đường. Cách xử lý nào của Nam là đúng đắn và an toàn nhất?",
+        options: {
+          A: "Chạy thẳng ra chặn trước đầu xe tải và yêu cầu tài xế tự xúc toàn bộ chất thải lên xe.",
+          B: "Bỏ đi thật nhanh và giữ im lặng vì cho rằng việc này không liên quan đến bản thân mình.",
+          C: "Ghi nhớ biển số xe, đặc điểm nhận dạng, chụp ảnh từ xa (nếu an toàn) và báo ngay cho cơ quan chức năng.",
+          D: "Tự ý trèo lên thùng xe tải để kiểm tra thành phần hóa học bên trong các thùng chứa chất thải."
+        },
+        answer: "C",
+        explanation: "Giữ khoảng cách an toàn, ghi nhận thông tin nhận dạng khi an toàn và báo cơ quan chức năng là đúng đắn nhất."
+      },
+      {
+        id: 18,
+        topic: "bai4",
+        question: "Hành động nào sau đây thể hiện trách nhiệm thiết thực của học sinh trung học phổ thông trong việc phòng, chống vi phạm pháp luật bảo vệ môi trường?",
+        options: {
+          A: "Tự ý thành lập các nhóm tuần tra ban đêm để bắt giữ và xử phạt người xả rác bừa bãi.",
+          B: "Chỉ tập trung học lý thuyết trên lớp, không tham gia các hoạt động bảo vệ môi trường ở địa phương.",
+          C: "Mua bán, trao đổi các loài động vật hoang dã quý hiếm làm thú cưng để thể hiện cá tính.",
+          D: "Chấp hành nghiêm quy định bảo vệ môi trường, tích cực tuyên truyền và kịp thời báo tin khi thấy hành vi vi phạm."
+        },
+        answer: "D",
+        explanation: "Học sinh cần chấp hành quy định, tích cực tuyên truyền và báo tin vi phạm cho cơ quan có thẩm quyền."
+      },
+      {
+        id: 19,
+        topic: "bai4",
+        question: "Việc lồng ghép nội dung bảo vệ môi trường vào môn Giáo dục Quốc phòng và An ninh có ý nghĩa quan trọng như thế nào?",
+        options: {
+          A: "Góp phần bảo vệ an ninh phi truyền thống, giữ vững ổn định xã hội và phát triển bền vững đất nước.",
+          B: "Giúp học sinh có đủ thẩm quyền pháp lý để trực tiếp ra quyết định xử phạt vi phạm hành chính.",
+          C: "Thay thế hoàn toàn nội dung của các môn Sinh học, Địa lí và Giáo dục kinh tế và pháp luật.",
+          D: "Nhằm mục đích đào tạo tất cả học sinh trung học phổ thông trở thành cán bộ thanh tra môi trường."
+        },
+        answer: "A",
+        explanation: "Bảo vệ môi trường gắn liền với bảo vệ an ninh phi truyền thống, ổn định xã hội và phát triển bền vững."
+      },
+      {
+        id: 20,
+        topic: "bai4",
+        question: "Nguyên tắc nào sau đây được Luật Bảo vệ môi trường quy định đối với tổ chức, cá nhân gây ô nhiễm, suy thoái môi trường?",
+        options: {
+          A: "Nhà nước sẽ dùng toàn bộ ngân sách công để chi trả chi phí làm sạch môi trường thay cho doanh nghiệp.",
+          B: "Tổ chức, cá nhân chỉ phải chịu trách nhiệm nếu hành vi gây ô nhiễm diễn ra trên đất thuộc sở hữu nhà nước.",
+          C: "Người gây ô nhiễm, suy thoái môi trường phải khắc phục, bồi thường thiệt hại và chịu trách nhiệm khác theo quy định.",
+          D: "Mọi thiệt hại về môi trường đều được xóa bỏ trách nhiệm sau thời hạn một năm kể từ ngày xảy ra sự việc."
+        },
+        answer: "C",
+        explanation: "Tổ chức, cá nhân gây ô nhiễm, suy thoái môi trường phải khắc phục, bồi thường thiệt hại và chịu trách nhiệm theo quy định."
+      },
+
+      // BÀI 5: CÂU 21 - 40
+      {
+        id: 21,
+        topic: "bai5",
+        question: "Phòng không nhân dân được hiểu là tổng thể các hoạt động và biện pháp phòng không nhằm mục đích chính nào sau đây?",
+        options: {
+          A: "Bảo vệ an toàn tính mạng, tài sản của nhân dân, giảm bớt thiệt hại cho nền kinh tế quốc dân, góp phần bảo tồn tiềm lực chiến tranh.",
+          B: "Tổ chức sản xuất vũ khí hạng nặng và máy bay chiến đấu hiện đại tại tất cả các xã, phường, thị trấn.",
+          C: "Thay thế hoàn toàn nhiệm vụ tác chiến của lực lượng Phòng không - Không quân thuộc Quân đội nhân dân.",
+          D: "Kiểm soát toàn bộ hoạt động hàng không dân dụng quốc tế bay qua không phận của các nước láng giềng."
+        },
+        answer: "A",
+        explanation: "Phòng không nhân dân nhằm bảo vệ tính mạng, tài sản của nhân dân, giảm thiệt hại kinh tế và bảo tồn tiềm lực chiến tranh."
+      },
+      {
+        id: 22,
+        topic: "bai5",
+        question: "Tổng thể các yếu tố, lợi thế về địa hình, lực lượng, bố trí trang thiết bị phòng không để tiến hành hoạt động tác chiến phòng không phù hợp với kế hoạch tác chiến của khu vực phòng thủ được gọi là gì?",
+        options: {
+          A: "Địa bàn phòng không nhân dân.",
+          B: "Thế trận phòng không nhân dân.",
+          C: "Trận địa phòng không dự bị.",
+          D: "Lực lượng chuyên môn phòng không."
+        },
+        answer: "B",
+        explanation: "Thế trận phòng không nhân dân là sự bố trí tổng thể các yếu tố, lực lượng, địa hình và trang thiết bị phù hợp khu vực phòng thủ."
+      },
+      {
+        id: 23,
+        topic: "bai5",
+        question: "Theo Luật Phòng không nhân dân năm 2024, phạm vi hoạt động phòng không nhân dân được triển khai trên phạm vi nào?",
+        options: {
+          A: "Chỉ các sân bay quân sự và bến cảng hải quân ở khu vực biên giới, hải đảo.",
+          B: "Chỉ các khu công nghiệp quốc phòng nằm sâu trong vùng rừng núi hiểm trở.",
+          C: "Trên phạm vi cả nước, trong đó tập trung các khu vực trọng điểm về phòng không nhân dân và các khu vực phòng thủ.",
+          D: "Toàn bộ vùng trời quốc tế tiếp giáp với vùng đặc quyền kinh tế trên biển của nước ta."
+        },
+        answer: "C",
+        explanation: "Triển khai trên phạm vi cả nước, tập trung ở các khu vực trọng điểm về phòng không nhân dân và các khu vực phòng thủ."
+      },
+      {
+        id: 24,
+        topic: "bai5",
+        question: "Trong nền quốc phòng toàn dân, phòng không nhân dân giữ vị trí như thế nào?",
+        options: {
+          A: "Là nhiệm vụ phụ trợ, chỉ được triển khai khi các lực lượng chủ lực đã rút lui.",
+          B: "Là một nội dung quan trọng của công tác quốc phòng, quân sự; là một bộ phận của thế trận quốc phòng toàn dân trên mặt trận đối không.",
+          C: "Là hoạt động mang tính tự phát của nhân dân tại các địa phương có đường biên giới.",
+          D: "Là lực lượng thay thế công tác phòng cháy, chữa cháy và cứu nạn, cứu hộ trong thời bình."
+        },
+        answer: "B",
+        explanation: "Là nội dung quan trọng của quốc phòng, quân sự và là một bộ phận của thế trận quốc phòng toàn dân trên mặt trận đối không."
+      },
+      {
+        id: 25,
+        topic: "bai5",
+        question: "Chức năng cơ bản của phòng không nhân dân là gì?",
+        options: {
+          A: "Chỉ thực hiện việc cứu thương và di dời người dân sau khi chiến sự đã kết thúc hoàn toàn.",
+          B: "Chỉ tổ chức trinh sát trên không và cung cấp thông tin dự báo thời tiết cho sản xuất.",
+          C: "Thực hiện phòng, tránh, đánh trả và khắc phục hậu quả các hành động xâm nhập, tiến công đường không của địch.",
+          D: "Quản lý ngân sách đầu tư xây dựng hạ tầng giao thông tại các đô thị trực thuộc Trung ương."
+        },
+        answer: "C",
+        explanation: "Chức năng cơ bản là phòng, tránh, đánh trả và khắc phục hậu quả các hành động xâm nhập, tiến công đường không."
+      },
+      {
+        id: 26,
+        topic: "bai5",
+        question: "Nguyên tắc tổ chức và hoạt động của phòng không nhân dân được đặt dưới sự lãnh đạo và điều hành như thế nào?",
+        options: {
+          A: "Đặt dưới sự lãnh đạo của Đảng, được tổ chức, điều hành tập trung, thống nhất từ Trung ương đến địa phương theo hướng dẫn của Bộ Quốc phòng.",
+          B: "Do từng doanh nghiệp và hộ gia đình tự quyết định phương án tổ chức theo điều kiện tài chính riêng.",
+          C: "Chỉ triển khai tổ chức bộ máy khi chiến tranh đã bùng nổ trên phạm vi cả nước.",
+          D: "Giao hoàn toàn cho các tổ chức đoàn thể xã hội tự nguyện điều hành không cần chỉ huy thống nhất."
+        },
+        answer: "A",
+        explanation: "Đặt dưới sự lãnh đạo của Đảng và điều hành tập trung, thống nhất từ Trung ương đến địa phương."
+      },
+      {
+        id: 27,
+        topic: "bai5",
+        question: "Công tác phòng không nhân dân được chuẩn bị và triển khai thực hiện vào thời điểm nào?",
+        options: {
+          A: "Chỉ chuẩn bị và thực hiện khi có lệnh tổng động viên trên toàn quốc.",
+          B: "Chuẩn bị từ thời bình và triển khai thực hiện khi có biểu hiện, hành động xâm nhập, tiến công đường không của địch.",
+          C: "Chỉ chuẩn bị ở các thành phố lớn trong thời chiến, còn thời bình không cần triển khai.",
+          D: "Chỉ thực hiện sau khi lực lượng phòng không ba thứ quân đã hoàn thành nhiệm vụ đánh trả."
+        },
+        answer: "B",
+        explanation: "Được chuẩn bị từ thời bình và triển khai khi có biểu hiện, hành động xâm nhập, tiến công đường không của địch."
+      },
+      {
+        id: 28,
+        topic: "bai5",
+        question: "Lực lượng nào giữ vai trò nòng cốt trong lực lượng chuyên môn phòng không nhân dân ở địa phương?",
+        options: {
+          A: "Lực lượng thanh niên xung phong và hội cựu chiến binh.",
+          B: "Lực lượng dân quân tự vệ và bộ đội địa phương.",
+          C: "Lực lượng kiểm lâm và bảo vệ dân phố ở các phường.",
+          D: "Cán bộ công chức hành chính và nhân viên y tế học đường."
+        },
+        answer: "B",
+        explanation: "Dân quân tự vệ và bộ đội địa phương giữ vai trò nòng cốt ở địa phương."
+      },
+      {
+        id: 29,
+        topic: "bai5",
+        question: "Lực lượng chuyên môn phòng không nhân dân được tổ chức thành các tổ (đội) nào sau đây?",
+        options: {
+          A: "Trinh sát quan sát; ngụy trang sơ tán phòng tránh; đánh địch xâm nhập tiến công đường không; phục vụ chiến đấu; khắc phục hậu quả.",
+          B: "Tác chiến tàu ngầm; rà phá bom mìn dưới biển; tuần tra biên giới trên bộ; cảnh vệ mục tiêu ngoại giao.",
+          C: "Sản xuất lương thực; vận tải đường biển quốc tế; kiểm soát xuất nhập cảnh; quản lý thị trường.",
+          D: "Điều tra hình sự; thi hành án dân sự; kiểm sát xét xử; quản lý trại giam và cơ sở giáo dục."
+        },
+        answer: "A",
+        explanation: "Gồm 5 tổ/đội: trinh sát quan sát; ngụy trang sơ tán phòng tránh; đánh địch xâm nhập tiến công đường không; phục vụ chiến đấu; khắc phục hậu quả."
+      },
+      {
+        id: 30,
+        topic: "bai5",
+        question: "Khi tiến công đường không, địch thường tập trung đánh phá vào những mục tiêu chủ yếu nào?",
+        options: {
+          A: "Chỉ các vùng đất hoang hóa, đồi trọc và khu vực sa mạc không có dân cư sinh sống.",
+          B: "Trụ sở cơ quan lãnh đạo Đảng, Nhà nước; bộ chỉ huy; trung tâm thông tin; khu công nghiệp lớn, đầu mối giao thông, lực lượng phòng không - không quân.",
+          C: "Chỉ các trường mầm non, nhà văn hóa thôn và các khu di tích lịch sử ở vùng sâu.",
+          D: "Các hợp tác xã nông nghiệp nhỏ lẻ và các chợ dân sinh ở vùng nông thôn miền núi."
+        },
+        answer: "B",
+        explanation: "Địch thường tập trung đánh cơ quan lãnh đạo, bộ chỉ huy, trung tâm thông tin, khu công nghiệp, đầu mối giao thông và lực lượng phòng không - không quân."
+      },
+      {
+        id: 31,
+        topic: "bai5",
+        question: "Đâu là một trong những thủ đoạn phổ biến của địch khi thực hiện tiến công đường không?",
+        options: {
+          A: "Thông báo công khai thời gian, hướng bay và số lượng phương tiện trước khi đánh phá.",
+          B: "Chỉ sử dụng một loại máy bay bay ở độ cao thấp vào ban ngày để dễ dàng quan sát.",
+          C: "Tăng cường tình báo, trinh sát; bí mật, bất ngờ mở đầu tiến công; đánh phá đồng loạt, liên tục, ác liệt cả ngày và đêm.",
+          D: "Tuyệt đối không kết hợp tiến công đường không với chiến tranh tâm lí và các hoạt động khác."
+        },
+        answer: "C",
+        explanation: "Thủ đoạn phổ biến là đẩy mạnh trinh sát, đánh bất ngờ, đồng loạt, liên tục, ác liệt cả ngày lẫn đêm."
+      },
+      {
+        id: 32,
+        topic: "bai5",
+        question: "Nội dung nào sau đây thuộc hoạt động phòng không nhân dân trong thời bình?",
+        options: {
+          A: "Tổ chức sơ tán khẩn cấp toàn bộ nhân dân các đô thị lớn vào hang động, rừng sâu.",
+          B: "Trực tiếp nổ súng bắn hạ các phương tiện bay không người lái đang xâm nhập đánh phá.",
+          C: "Thành lập ban chỉ đạo, xây dựng kế hoạch; tuyên truyền giáo dục; huấn luyện, diễn tập và xây dựng công trình phòng không nhân dân.",
+          D: "Huy động toàn bộ lực lượng cứu sập, cứu thương giải quyết hậu quả bom đạn tại các khu dân cư."
+        },
+        answer: "C",
+        explanation: "Thời bình tập trung kiện toàn ban chỉ đạo, lập kế hoạch, tuyên truyền, huấn luyện/diễn tập và xây dựng công trình."
+      },
+      {
+        id: 33,
+        topic: "bai5",
+        question: "Trong thời bình, công tác tuyên truyền, giáo dục về phòng không nhân dân tập trung chủ yếu vào nội dung nào?",
+        options: {
+          A: "Kỹ thuật lái máy bay tiêm kích phản lực và điều khiển tên lửa phòng không tầm xa.",
+          B: "Thủ đoạn đánh phá, phương tiện tiến công đường không của địch và tín hiệu thông báo, báo động phòng không nhân dân.",
+          C: "Phương pháp chế tạo các loại thuốc nổ mạnh và thiết kế hầm ngầm chỉ huy cấp chiến dịch.",
+          D: "Quy trình sửa chữa radar cảnh giới và bảo dưỡng tàu sân bay hiện đại."
+        },
+        answer: "B",
+        explanation: "Tập trung tuyên truyền phương tiện, thủ đoạn tiến công đường không và tín hiệu thông báo, báo động phòng không."
+      },
+      {
+        id: 34,
+        topic: "bai5",
+        question: "Mục đích của việc xây dựng vị trí sơ tán, phân tán và công trình ngụy trang, nghi binh trong phòng không nhân dân là gì?",
+        options: {
+          A: "Nhằm phát triển du lịch sinh thái và mở rộng không gian đô thị trong tương lai.",
+          B: "Nhằm bảo đảm bí mật, phòng, tránh sự phát hiện và đánh phá đường không của địch.",
+          C: "Nhằm thu hút sự chú ý của các phương tiện trinh sát đường không vào khu vực đông dân cư.",
+          D: "Nhằm thay thế hoàn toàn việc xây dựng các trận địa phòng không đánh trả địch."
+        },
+        answer: "B",
+        explanation: "Nhằm giữ bí mật, phòng tránh sự phát hiện và đánh phá đường không của địch."
+      },
+      {
+        id: 35,
+        topic: "bai5",
+        question: "Trong thời chiến, các vọng quan sát phòng không (trên đỉnh núi, nhà cao tầng...) có nhiệm vụ gì?",
+        options: {
+          A: "Chỉ ghi chép thống kê số lượng phương tiện giao thông đường bộ đi qua địa bàn.",
+          B: "Thường xuyên quan sát để phát hiện địch tiến công từ sớm, từ xa; kịp thời thông báo, báo động về hướng đánh phá, số lượng, phương tiện.",
+          C: "Trực tiếp chỉ huy các đơn vị bộ binh tiến công vào sào huyệt của địch ở ngoài biên giới.",
+          D: "Cung cấp dịch vụ viễn thông thương mại cho người dân trong khu vực sơ tán."
+        },
+        answer: "B",
+        explanation: "Vọng quan sát phát hiện mục tiêu từ sớm, từ xa và thông báo, báo động kịp thời về hướng, số lượng, phương tiện."
+      },
+      {
+        id: 36,
+        topic: "bai5",
+        question: "Hoạt động nào sau đây thuộc nội dung phòng không nhân dân trong thời chiến?",
+        options: {
+          A: "Chỉ tổ chức hội thảo khoa học về lịch sử nghệ thuật quân sự Việt Nam.",
+          B: "Tổ chức trinh sát báo động; sơ tán, phân tán phòng tránh; đánh địch tiến công đường không và khắc phục hậu quả.",
+          C: "Tạm dừng toàn bộ việc củng cố hầm hào trú ẩn để tập trung sản xuất hàng xuất khẩu.",
+          D: "Giải thể các tổ đội chuyên môn phòng không để giảm biên chế cho địa phương."
+        },
+        answer: "B",
+        explanation: "Trong thời chiến gồm trinh sát báo động, sơ tán phân tán phòng tránh, đánh địch tiến công đường không và khắc phục hậu quả."
+      },
+      {
+        id: 37,
+        topic: "bai5",
+        question: "Khi phát hiện tín hiệu báo động phòng không có địch tiến công đường không, người dân cần thực hiện hành động nào trước tiên?",
+        options: {
+          A: "Đứng trên sân thượng nhà cao tầng để quay phim, chụp ảnh máy bay địch.",
+          B: "Nhanh chóng di chuyển vào hầm, hào trú ẩn an toàn theo đúng hướng dẫn và giữ trật tự, bí mật.",
+          C: "Tập trung đông người ngoài đường lớn để bàn tán và theo dõi diễn biến trận đánh.",
+          D: "Bật tất cả đèn chiếu sáng công suất lớn trong nhà để dễ dàng quan sát xung quanh."
+        },
+        answer: "B",
+        explanation: "Cần nhanh chóng vào hầm, hào trú ẩn an toàn theo hướng dẫn, giữ trật tự và bảo đảm bí mật."
+      },
+      {
+        id: 38,
+        topic: "bai5",
+        question: "Trách nhiệm của công dân đối với công tác phòng không nhân dân được thể hiện như thế nào?",
+        options: {
+          A: "Chỉ tham gia khi nhận được mức thù lao cao tương đương với lao động chuyên nghiệp.",
+          B: "Chấp hành nghiêm kế hoạch phòng không nhân dân; tham gia huấn luyện, diễn tập và thực hiện nhiệm vụ khi được huy động.",
+          C: "Tự ý thay đổi tín hiệu báo động phòng không tại khu dân cư theo ý kiến cá nhân.",
+          D: "Từ chối tham gia xây dựng công trình phòng tránh vì cho rằng đó là việc riêng của quân đội."
+        },
+        answer: "B",
+        explanation: "Công dân chấp hành nghiêm kế hoạch, tham gia huấn luyện/diễn tập và làm nhiệm vụ khi được huy động."
+      },
+      {
+        id: 39,
+        topic: "bai5",
+        question: "Hành động nào sau đây thể hiện đúng trách nhiệm của học sinh trong công tác phòng không nhân dân tại nhà trường?",
+        options: {
+          A: "Coi nhẹ việc học lý thuyết phòng không vì cho rằng chiến tranh không thể xảy ra.",
+          B: "Tích cực học tập, nắm vững tín hiệu báo động; tham gia xây dựng hầm hào trú ẩn, ngụy trang và thực hiện sơ tán khi có lệnh.",
+          C: "Tự ý rời khỏi vị trí sơ tán của nhà trường để đi chơi ở khu vực trống trải khi có báo động.",
+          D: "Chia sẻ công khai vị trí hầm trú ẩn và sơ đồ sơ tán của nhà trường lên mạng xã hội."
+        },
+        answer: "B",
+        explanation: "Học sinh nắm vững tín hiệu báo động, tham gia chuẩn bị/ngụy trang và chấp hành sơ tán, trú ẩn khi có lệnh."
+      },
+      {
+        id: 40,
+        topic: "bai5",
+        question: "Vì sao trong hệ thống trận địa phòng không nhân dân cần xây dựng cả trận địa chính thức và trận địa dự bị?",
+        options: {
+          A: "Để tạo sự linh hoạt, cơ động lực lượng, tránh bị địch phát hiện, chế áp và bảo đảm đánh địch liên tục.",
+          B: "Để có đủ diện tích cho người dân tổ chức các hoạt động thể thao, văn nghệ vào cuối tuần.",
+          C: "Vì trận địa chính thức chỉ sử dụng được vào mùa khô, còn trận địa dự bị dùng vào mùa mưa.",
+          D: "Để tiết kiệm chi phí mua sắm vũ khí trang bị cho lực lượng dân quân tự vệ địa phương."
+        },
+        answer: "A",
+        explanation: "Giúp cơ động lực lượng linh hoạt, tránh bị chế áp và duy trì đánh địch liên tục."
+      },
+
+      // BÀI 6: CÂU 41 - 60
+      {
+        id: 41,
+        topic: "bai6",
+        question: "Súng bộ binh được định nghĩa như thế nào trong chương trình Giáo dục Quốc phòng và An ninh lớp 11?",
+        options: {
+          A: "Là loại vũ khí hạng nặng đặt trên tàu chiến hoặc máy bay ném bom chiến lược.",
+          B: "Là súng trang bị cho cá nhân và phân đội bộ binh, dùng hỏa lực tiêu diệt sinh lực địch.",
+          C: "Là các loại tên lửa phòng không tầm cao chuyên dùng để bắn hạ vệ tinh nhân tạo.",
+          D: "Là pháo binh tự hành cỡ nòng lớn dùng để phá hủy các công sự ngầm kiên cố."
+        },
+        answer: "B",
+        explanation: "Súng bộ binh là loại súng trang bị cho cá nhân và phân đội bộ binh để tiêu diệt sinh lực địch."
+      },
+      {
+        id: 42,
+        topic: "bai6",
+        question: "Điểm khác nhau cơ bản về chế độ bắn giữa súng trường CKC và súng tiểu liên AK là gì?",
+        options: {
+          A: "Súng trường CKC bắn được liên thanh, còn súng tiểu liên AK chỉ bắn được phát một.",
+          B: "Súng trường CKC bán tự động chỉ bắn được phát một, còn súng tiểu liên AK bắn được cả liên thanh và phát một.",
+          C: "Cả hai loại súng đều chỉ bắn được phát một và phải lên đạn bằng tay sau mỗi phát bắn.",
+          D: "Cả hai loại súng đều chỉ bắn được liên thanh và không có bộ phận định cách bắn."
+        },
+        answer: "B",
+        explanation: "CKC bán tự động chỉ bắn phát một; súng tiểu liên AK bắn được cả liên thanh và phát một."
+      },
+      {
+        id: 43,
+        topic: "bai6",
+        question: "Hai phiên bản cải tiến phổ biến của súng tiểu liên AK (AKM và AKMS) có đặc điểm nhận dạng nổi bật nào?",
+        options: {
+          A: "AKM có thêm bộ phận giảm nảy ở đầu nòng súng và lẫy giảm tốc; AKMS có báng gấp bằng sắt.",
+          B: "AKM có báng gấp bằng nhựa tổng hợp; AKMS có nòng súng ngắn hơn một nửa và dùng đạn pháo.",
+          C: "AKM chỉ bắn được phát một; AKMS được gắn thêm ống phóng lựu tự động dưới nòng súng.",
+          D: "AKM dùng hộp tiếp đạn tròn 100 viên; AKMS không có thước ngắm và đầu ngắm cơ khí."
+        },
+        answer: "A",
+        explanation: "AKM có bộ phận giảm nảy ở đầu nòng và lẫy giảm tốc; AKMS có báng gấp bằng sắt."
+      },
+      {
+        id: 44,
+        topic: "bai6",
+        question: "Súng tiểu liên AK sử dụng loại đạn nào và hộp tiếp đạn chứa được tối đa bao nhiêu viên?",
+        options: {
+          A: "Đạn cỡ 5,56 mm; hộp tiếp đạn chứa được 20 viên.",
+          B: "Đạn kiểu 1943 (Liên Xô) và đạn kiểu 1956 (K56); hộp tiếp đạn chứa được 30 viên.",
+          C: "Đạn cỡ 12,7 mm; hộp tiếp đạn chứa được 50 viên.",
+          D: "Đạn cỡ 9 mm dùng cho súng ngắn; hộp tiếp đạn chứa được 15 viên."
+        },
+        answer: "B",
+        explanation: "Dùng đạn kiểu 1943 hoặc đạn kiểu 1956 (K56), hộp tiếp đạn tiêu chuẩn chứa 30 viên."
+      },
+      {
+        id: 45,
+        topic: "bai6",
+        question: "Trên thước ngắm của súng tiểu liên AK tiêu chuẩn có ghi các vạch số từ 1 đến 8, tương ứng với cự li bắn trên thực địa là bao nhiêu?",
+        options: {
+          A: "Từ 10 m đến 80 m.",
+          B: "Từ 100 m đến 800 m.",
+          C: "Từ 1.000 m đến 8.000 m.",
+          D: "Từ 50 m đến 400 m."
+        },
+        answer: "B",
+        explanation: "Các vạch 1 đến 8 trên thước ngắm tương ứng cự li từ 100 m đến 800 m."
+      },
+      {
+        id: 46,
+        topic: "bai6",
+        question: "Tầm bắn hiệu quả và tầm bắn máy bay, quân nhảy dù của súng tiểu liên AK lần lượt là bao nhiêu mét?",
+        options: {
+          A: "Tầm bắn hiệu quả 400 m; bắn máy bay, quân nhảy dù 500 m.",
+          B: "Tầm bắn hiệu quả 800 m; bắn máy bay, quân nhảy dù 1.000 m.",
+          C: "Tầm bắn hiệu quả 200 m; bắn máy bay, quân nhảy dù 300 m.",
+          D: "Tầm bắn hiệu quả 525 m; bắn máy bay, quân nhảy dù 350 m."
+        },
+        answer: "A",
+        explanation: "Tầm bắn hiệu quả là 400 m; tầm bắn máy bay, quân nhảy dù là 500 m."
+      },
+      {
+        id: 47,
+        topic: "bai6",
+        question: "Tốc độ bắn chiến đấu của súng tiểu liên AK khi bắn phát một và khi bắn liên thanh là bao nhiêu?",
+        options: {
+          A: "Bắn phát một khoảng 40 phát/phút; bắn liên thanh khoảng 100 phát/phút.",
+          B: "Bắn phát một khoảng 100 phát/phút; bắn liên thanh khoảng 600 phát/phút.",
+          C: "Bắn phát một khoảng 10 phát/phút; bắn liên thanh khoảng 40 phát/phút.",
+          D: "Bắn phát một khoảng 80 phát/phút; bắn liên thanh khoảng 250 phát/phút."
+        },
+        answer: "A",
+        explanation: "Tốc độ bắn chiến đấu: bắn phát một khoảng 40 phát/phút, bắn liên thanh khoảng 100 phát/phút."
+      },
+      {
+        id: 48,
+        topic: "bai6",
+        question: "Khối lượng của súng tiểu liên AK khi không lắp đạn và khi lắp đủ 30 viên đạn là bao nhiêu?",
+        options: {
+          A: "Không đạn nặng 3,8 kg; lắp đủ 30 viên đạn nặng 4,3 kg (tăng thêm 0,5 kg).",
+          B: "Không đạn nặng 2,5 kg; lắp đủ 30 viên đạn nặng 3,5 kg (tăng thêm 1,0 kg).",
+          C: "Không đạn nặng 4,8 kg; lắp đủ 30 viên đạn nặng 5,0 kg (tăng thêm 0,2 kg).",
+          D: "Không đạn nặng 3,0 kg; lắp đủ 30 viên đạn nặng 3,8 kg (tăng thêm 0,8 kg)."
+        },
+        answer: "A",
+        explanation: "Không lắp đạn nặng khoảng 3,8 kg; lắp đủ 30 viên đạn nặng khoảng 4,3 kg."
+      },
+      {
+        id: 49,
+        topic: "bai6",
+        question: "Khi thực hiện tháo thông thường súng tiểu liên AK, thứ tự 3 bước đầu tiên nào sau đây là đúng?",
+        options: {
+          A: "Tháo nắp hộp khóa nòng -> Tháo bộ phận đẩy về -> Tháo bệ khóa nòng và khóa nòng.",
+          B: "Tháo hộp tiếp đạn, kiểm tra súng -> Tháo ống đựng phụ tùng -> Tháo thông nòng.",
+          C: "Tháo ống dẫn thoi đẩy -> Tháo thông nòng -> Tháo hộp tiếp đạn, kiểm tra súng.",
+          D: "Tháo bệ khóa nòng -> Tháo ống đựng phụ tùng -> Tháo nắp hộp khóa nòng."
+        },
+        answer: "B",
+        explanation: "Thứ tự đầu tiên là tháo hộp tiếp đạn, kiểm tra súng -> tháo ống đựng phụ tùng -> tháo thông nòng."
+      },
+      {
+        id: 50,
+        topic: "bai6",
+        question: "Quy tắc an toàn nào sau đây bắt buộc phải thực hiện trước khi tiến hành tháo súng tiểu liên AK?",
+        options: {
+          A: "Bóp cò liên tục nhiều lần rồi mới tháo hộp tiếp đạn ra khỏi súng.",
+          B: "Chọn nơi khô ráo, sạch sẽ và phải kiểm tra, khám súng trước khi tháo.",
+          C: "Dùng búa sắt gõ mạnh vào các bộ phận bị kẹt để tiết kiệm thời gian tháo lắp.",
+          D: "Hướng miệng nòng súng về phía người đối diện để dễ quan sát buồng đạn."
+        },
+        answer: "B",
+        explanation: "Cần chọn nơi khô ráo, sạch sẽ và kiểm tra, khám súng kỹ trước khi tháo."
+      },
+      {
+        id: 51,
+        topic: "bai6",
+        question: "Khi lắp thông thường súng tiểu liên AK, nguyên tắc chung về thứ tự thực hiện là gì?",
+        options: {
+          A: "Lắp bộ phận nào tháo ra trước thì lắp vào trước để tránh nhầm lẫn.",
+          B: "Bộ phận nào tháo ra sau cùng thì lắp vào trước tiên (ngược lại với thứ tự tháo).",
+          C: "Có thể lắp tùy ý theo bất kì thứ tự nào miễn là lắp đủ các bộ phận.",
+          D: "Lắp hộp tiếp đạn trước tiên rồi mới lắp bệ khóa nòng và nắp hộp khóa nòng."
+        },
+        answer: "B",
+        explanation: "Lắp thông thường thực hiện ngược lại với thứ tự tháo: tháo sau cùng lắp trước tiên."
+      },
+      {
+        id: 52,
+        topic: "bai6",
+        question: "Thuốc nổ được hiểu là chế phẩm hóa học có đặc tính cơ bản nào sau đây?",
+        options: {
+          A: "Chỉ cháy âm ỉ ở nhiệt độ thấp và không tạo ra áp suất khí khi phản ứng.",
+          B: "Khi chịu tác động của xung kích thích ban đầu đủ mạnh sẽ xảy ra phản ứng nổ, tỏa nhiệt lớn và sinh lượng khí cực lớn trong thời gian cực ngắn.",
+          C: "Hoàn toàn trơ về mặt hóa học, không thể phát nổ dưới bất kỳ tác động nhiệt hay cơ học nào.",
+          D: "Chỉ dùng làm nhiên liệu đốt trong động cơ ô tô và máy phát điện dân dụng."
+        },
+        answer: "B",
+        explanation: "Khi có xung kích thích đủ mạnh, thuốc nổ phản ứng rất nhanh, tỏa nhiệt lớn và sinh lượng khí lớn."
+      },
+      {
+        id: 53,
+        topic: "bai6",
+        question: "Đặc điểm nổi bật nào giúp phân biệt thuốc nổ dẻo C4 với thuốc nổ TNT?",
+        options: {
+          A: "Thuốc nổ C4 có dạng lỏng trong suốt như nước, còn TNT có dạng khí nén trong bình.",
+          B: "Thuốc nổ C4 dẻo, dễ nhào nặn theo hình dạng vật cần phá, uy lực nổ mạnh hơn TNT và không tan trong nước.",
+          C: "Thuốc nổ C4 rất dễ hút ẩm và mất tác dụng ngay khi tiếp xúc với không khí ẩm.",
+          D: "Thuốc nổ C4 có màu vàng nhạt, vị đắng và dễ dàng phát nổ khi bị đạn súng trường bắn trúng."
+        },
+        answer: "B",
+        explanation: "Thuốc nổ C4 dẻo, dễ tạo hình theo vật cần phá, sức nổ mạnh hơn TNT và không tan trong nước."
+      },
+      {
+        id: 54,
+        topic: "bai6",
+        question: "Bộ phận nào sau đây không thuộc cấu tạo của kíp thường?",
+        options: {
+          A: "Vỏ kíp và mắt ngỗng.",
+          B: "Thuốc gây nổ và thuốc nổ mạnh.",
+          C: "Dây giật và gờ định vị dây cháy chậm.",
+          D: "Bát kim loại bên trong vỏ kíp."
+        },
+        answer: "C",
+        explanation: "Kíp thường gồm vỏ kíp (có mắt ngỗng), thuốc gây nổ, thuốc nổ mạnh và bát kim loại."
+      },
+      {
+        id: 55,
+        topic: "bai6",
+        question: "Kíp thường được phân chia thành bao nhiêu cỡ và quy luật về lượng thuốc trong kíp như thế nào?",
+        options: {
+          A: "Phân thành 5 cỡ (từ số 1 đến số 5); cỡ số càng nhỏ thuốc càng nhiều.",
+          B: "Phân thành 10 cỡ (từ cỡ số 1 đến cỡ số 10); cỡ số kíp càng lớn, thuốc càng nhiều, gây nổ càng mạnh.",
+          C: "Phân thành 12 cỡ; tất cả các cỡ đều chứa lượng thuốc nổ bằng nhau, chỉ khác chiều dài vỏ.",
+          D: "Không phân cỡ; mọi loại kíp thường đều có kích thước và sức công phá như nhau."
+        },
+        answer: "B",
+        explanation: "Kíp thường có 10 cỡ (từ 1 đến 10); cỡ số càng lớn thì lượng thuốc càng nhiều, gây nổ càng mạnh."
+      },
+      {
+        id: 56,
+        topic: "bai6",
+        question: "Tốc độ cháy trung bình của dây cháy chậm trong không khí là bao nhiêu và thay đổi thế nào khi cháy dưới nước?",
+        options: {
+          A: "Trong không khí cháy trung bình 1 cm/s; khi cháy dưới nước tốc độ cháy nhanh hơn.",
+          B: "Trong không khí cháy trung bình 10 cm/s; khi cháy dưới nước dây tắt ngay lập tức.",
+          C: "Trong không khí cháy trung bình 1 m/s; khi cháy dưới nước tốc độ giảm đi một nửa.",
+          D: "Trong không khí cháy trung bình 5 cm/s; cháy dưới nước và trên cạn có tốc độ bằng nhau."
+        },
+        answer: "A",
+        explanation: "Dây cháy chậm cháy trong không khí trung bình khoảng 1 cm/s và cháy nhanh hơn khi ở dưới nước."
+      },
+      {
+        id: 57,
+        topic: "bai6",
+        question: "Lưu ý quan trọng khi bảo quản và sử dụng nụ xùy để gây nổ là gì?",
+        options: {
+          A: "Nụ xùy phát lửa rất nhạy nhưng khi bị hút ẩm thì sẽ không phát lửa được.",
+          B: "Nụ xùy chỉ phát lửa được khi ngâm hoàn toàn trong nước từ 5 phút trở lên.",
+          C: "Nụ xùy có thể dùng thay thế hoàn toàn cho kíp nổ để kích nổ trực tiếp khối thuốc TNT.",
+          D: "Nụ xùy không cần sử dụng dây giật mà tự động phát lửa khi tiếp xúc với ánh sáng mặt trời."
+        },
+        answer: "A",
+        explanation: "Nụ xùy rất nhạy lửa nhưng hút ẩm sẽ không phát lửa được nên cần bảo quản khô ráo."
+      },
+      {
+        id: 58,
+        topic: "bai6",
+        question: "Vật cản trong quân sự được phân chia thành hai nhóm lớn nào sau đây?",
+        options: {
+          A: "Vật cản trên không và vật cản dưới lòng đất.",
+          B: "Vật cản tự nhiên và vật cản nhân tạo (gồm vật cản nổ và vật cản không nổ).",
+          C: "Vật cản cố định bằng bê tông và vật cản di động bằng cao su.",
+          D: "Vật cản ban ngày và vật cản chuyên dùng vào ban đêm."
+        },
+        answer: "B",
+        explanation: "Vật cản chia thành vật cản tự nhiên và vật cản nhân tạo (gồm vật cản nổ và vật cản không nổ)."
+      },
+      {
+        id: 59,
+        topic: "bai6",
+        question: "Đặc điểm nào sau đây đúng với vũ khí tự tạo trong chiến tranh nhân dân bảo vệ Tổ quốc?",
+        options: {
+          A: "Đòi hỏi dây chuyền công nghiệp quốc phòng hiện đại và nguồn kinh phí nhập khẩu rất lớn.",
+          B: "Cấu tạo đơn giản, dễ chế tạo từ vật liệu sẵn có tại địa phương, dễ sử dụng nhưng có hiệu quả tiêu diệt, tiêu hao sinh lực địch.",
+          C: "Chỉ được phép sử dụng trong các cuộc diễn tập thể thao quân sự, không có tác dụng sát thương.",
+          D: "Là các loại vũ khí hạt nhân, vũ khí hóa học được sản xuất quy mô nhỏ tại gia đình."
+        },
+        answer: "B",
+        explanation: "Vũ khí tự tạo có cấu tạo đơn giản, tận dụng vật liệu tại địa phương, dễ dùng và đạt hiệu quả tiêu hao, tiêu diệt sinh lực địch."
+      },
+      {
+        id: 60,
+        topic: "bai6",
+        question: "Khi học sinh phát hiện vật liệu nổ, bom mìn còn sót lại sau chiến tranh hoặc vũ khí tự tạo, cách xử lý nào là đúng quy định pháp luật và an toàn nhất?",
+        options: {
+          A: "Dùng cuốc, xẻng đào lên mang về nhà cất giữ để làm kỉ niệm hoặc bán phế liệu.",
+          B: "Đánh dấu vị trí, giữ khoảng cách an toàn, cảnh báo cho người xung quanh và báo ngay cho cơ quan quân sự hoặc công an gần nhất.",
+          C: "Thử dùng đá ném từ xa hoặc đốt lửa xung quanh để kiểm tra xem vật nổ còn hoạt động hay không.",
+          D: "Tự ý tháo rời các bộ phận bên ngoài để tìm hiểu cấu tạo phục vụ môn học Quốc phòng."
+        },
+        answer: "B",
+        explanation: "Cần đánh dấu vị trí, giữ khoảng cách an toàn, cảnh báo người xung quanh và báo ngay cơ quan quân sự hoặc công an."
+      }
+    ];
+
+    const LESSON_INFO = {
+      bai4: { label: "Bài 4: Vi phạm pháp luật bảo vệ môi trường", short: "Bài 4" },
+      bai5: { label: "Bài 5: Phòng không nhân dân", short: "Bài 5" },
+      bai6: { label: "Bài 6: Súng bộ binh, thuốc nổ, vật cản & vũ khí tự tạo", short: "Bài 6" }
+    };
+
+    const STORAGE_KEY = "qpan11_test_history_v2";
+
+    const appState = {
+      answers: {},
+      submitted: false,
+      started: false,
+      soundOn: true,
+      filter: "all",
+      seconds: 0,
+      timerId: null,
+      lastPickedId: null,
+      lastPickedOpt: null,
+      staggerNextRender: false,
+      history: []
+    };
+
+    // Âm thanh nhẹ nhàng bằng Web Audio API (bọc try/catch an toàn)
+    const AudioEngine = {
+      ctx: null,
+      getContext() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (err) {
+          return null;
+        }
+      },
+      playClick() {
+        if (!appState.soundOn) return;
+        try {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(560, t);
+          osc.frequency.exponentialRampToValueAtTime(760, t + 0.08);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.11);
+        } catch (err) {
+          // Bỏ qua an toàn nếu trình duyệt chặn âm thanh
+        }
+      },
+      playStart() {
+        if (!appState.soundOn) return;
+        try {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const freqs = [523.25, 659.25, 783.99];
+          freqs.forEach((f, idx) => {
+            const t = ctx.currentTime + idx * 0.07;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.2);
+          });
+        } catch (err) {
+          // Bỏ qua an toàn
+        }
+      },
+      playComplete(highScore) {
+        if (!appState.soundOn) return;
+        try {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const freqs = highScore ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+          freqs.forEach((f, idx) => {
+            const t = ctx.currentTime + idx * 0.085;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.27);
+          });
+        } catch (err) {
+          // Bỏ qua an toàn
+        }
+      }
+    };
+
+    const dom = {
+      startOverlay: document.getElementById("startOverlay"),
+      startBtn: document.getElementById("startBtn"),
+      startSoundBtn: document.getElementById("startSoundBtn"),
+      startSoundText: document.getElementById("startSoundText"),
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      headerSoundIcon: document.getElementById("headerSoundIcon"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      answeredCountDisplay: document.getElementById("answeredCountDisplay"),
+      footerAnsweredCount: document.getElementById("footerAnsweredCount"),
+      progressBar: document.getElementById("progressBar"),
+      submitBtn: document.getElementById("submitBtn"),
+      footerSubmitBtn: document.getElementById("footerSubmitBtn"),
+      retakeBtn: document.getElementById("retakeBtn"),
+      resultRetakeBtn: document.getElementById("resultRetakeBtn"),
+      confirmModal: document.getElementById("confirmModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalMessage: document.getElementById("modalMessage"),
+      modalCancelBtn: document.getElementById("modalCancelBtn"),
+      modalOkBtn: document.getElementById("modalOkBtn"),
+      resultPanel: document.getElementById("resultPanel"),
+      resultNote: document.getElementById("resultNote"),
+      scoreDisplay: document.getElementById("scoreDisplay"),
+      correctDisplay: document.getElementById("correctDisplay"),
+      percentDisplay: document.getElementById("percentDisplay"),
+      finishTimeDisplay: document.getElementById("finishTimeDisplay"),
+      lessonBreakdown: document.getElementById("lessonBreakdown"),
+      viewWrongBtn: document.getElementById("viewWrongBtn"),
+      wrongFilterTab: document.getElementById("wrongFilterTab"),
+      wrongCountBadge: document.getElementById("wrongCountBadge"),
+      questionsList: document.getElementById("questionsList"),
+      navGrid: document.getElementById("navGrid"),
+      navWrongLegend: document.getElementById("navWrongLegend"),
+      historyContainer: document.getElementById("historyContainer"),
+      clearHistoryBtn: document.getElementById("clearHistoryBtn")
+    };
+
+    function syncSoundButtons() {
+      dom.headerSoundIcon.textContent = appState.soundOn ? "🔊" : "🔇";
+      dom.startSoundText.textContent = appState.soundOn ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+    }
+
+    function toggleSoundMode() {
+      appState.soundOn = !appState.soundOn;
+      syncSoundButtons();
+      if (appState.soundOn) AudioEngine.playClick();
+    }
+
+    // Hiệu ứng lan tỏa ánh sáng khi bấm bắt đầu / làm lại
+    function spawnStartWave() {
+      const wave = document.createElement("span");
+      wave.className = "start-wave-ring";
+      document.body.appendChild(wave);
+      setTimeout(() => wave.remove(), 820);
+    }
+
+    // Hiệu ứng gợn sóng (ripple) trên nút đáp án
+    function triggerRipple(btnEl, evt) {
+      if (!btnEl) return;
+      const rect = btnEl.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = evt && typeof evt.clientX === "number" ? evt.clientX - rect.left : rect.width / 2;
+      const y = evt && typeof evt.clientY === "number" ? evt.clientY - rect.top : rect.height / 2;
+      const ripple = document.createElement("span");
+      ripple.className = "ripple-effect";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      btnEl.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 660);
+    }
+
+    // Đốm sáng nhỏ bay lên xung quanh vị trí chọn
+    function triggerSparks(badgeEl) {
+      if (!badgeEl) return;
+      const rect = badgeEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const colors = ["#10b981", "#34d399", "#38bdf8", "#fbbf24"];
+      for (let i = 0; i < 8; i++) {
+        const dot = document.createElement("span");
+        dot.className = "spark-dot";
+        const angle = (Math.PI * 2 * i) / 8;
+        const dist = 18 + Math.random() * 18;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty("--dy", `${Math.sin(angle) * dist - 8}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 600);
+      }
+    }
+
+    // Hiệu ứng pháo giấy chúc mừng khi đạt >= 8 điểm
+    function triggerConfetti() {
+      const colors = ["#10b981", "#0ea5e9", "#f59e0b", "#ec4899", "#6366f1"];
+      for (let i = 0; i < 48; i++) {
+        const bit = document.createElement("span");
+        bit.className = "confetti-bit";
+        bit.style.left = `${Math.random() * 100}vw`;
+        bit.style.backgroundColor = colors[i % colors.length];
+        bit.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
+        bit.style.setProperty("--dur", `${1.6 + Math.random() * 1.2}s`);
+        bit.style.animationDelay = `${Math.random() * 0.3}s`;
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 3200);
+      }
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startClock() {
+      stopClock();
+      appState.timerId = setInterval(() => {
+        if (appState.started && !appState.submitted) {
+          appState.seconds += 1;
+          dom.timerDisplay.textContent = formatClock(appState.seconds);
+        }
+      }, 1000);
+    }
+
+    function stopClock() {
+      if (appState.timerId) {
+        clearInterval(appState.timerId);
+        appState.timerId = null;
+      }
+    }
+
+    function openConfirmBox({ title, message, okText = "Nộp luôn", cancelText = "Quay lại làm tiếp" }) {
+      return new Promise((resolve) => {
+        dom.modalTitle.textContent = title;
+        dom.modalMessage.textContent = message;
+        dom.modalOkBtn.textContent = okText;
+        dom.modalCancelBtn.textContent = cancelText;
+
+        dom.confirmModal.classList.remove("hidden");
+        dom.confirmModal.classList.add("flex");
+
+        const closeWith = (val) => {
+          dom.confirmModal.classList.add("hidden");
+          dom.confirmModal.classList.remove("flex");
+          dom.modalOkBtn.removeEventListener("click", onOk);
+          dom.modalCancelBtn.removeEventListener("click", onCancel);
+          dom.confirmModal.removeEventListener("click", onBg);
+          resolve(val);
+        };
+
+        const onOk = () => closeWith(true);
+        const onCancel = () => closeWith(false);
+        const onBg = (e) => {
+          if (e.target === dom.confirmModal) closeWith(false);
+        };
+
+        dom.modalOkBtn.addEventListener("click", onOk);
+        dom.modalCancelBtn.addEventListener("click", onCancel);
+        dom.confirmModal.addEventListener("click", onBg);
+      });
+    }
+
+    // Lưu / đọc lịch sử bằng localStorage (bọc try/catch an toàn)
+    function readHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const data = raw ? JSON.parse(raw) : [];
+        appState.history = Array.isArray(data) ? data : [];
+      } catch (err) {
+        appState.history = [];
+      }
+    }
+
+    function writeHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.history));
+      } catch (err) {
+        // Bỏ qua an toàn nếu bộ nhớ bị hạn chế
+      }
+    }
+
+    function renderHistoryBox() {
+      if (!appState.history.length) {
+        dom.historyContainer.innerHTML = `
+          <div class="text-center py-6 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+            Chưa có lịch sử làm bài. Hãy bấm <strong>Nộp bài</strong> để lưu kết quả.
+          </div>
+        `;
+        return;
+      }
+
+      dom.historyContainer.innerHTML = appState.history
+        .map((rec, index) => {
+          const turn = appState.history.length - index;
+          const badgeCls =
+            rec.score >= 8
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : rec.score >= 5
+              ? "bg-amber-50 text-amber-700 border-amber-200"
+              : "bg-rose-50 text-rose-700 border-rose-200";
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">Lần ${turn}</span>
+                  <span class="text-[11px] text-slate-500 truncate">${rec.timeLabel}</span>
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  Đúng <strong>${rec.correct}/60</strong> (${rec.percent}%) • ${formatClock(rec.seconds)}
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold shrink-0 ${badgeCls}">
+                ${Number(rec.score).toFixed(2)}đ
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function updateCounters() {
+      const done = Object.keys(appState.answers).length;
+      const pct = Math.round((done / QUESTIONS.length) * 100);
+      dom.answeredCountDisplay.textContent = `${done}/${QUESTIONS.length}`;
+      dom.footerAnsweredCount.textContent = String(done);
+      dom.progressBar.style.width = `${pct}%`;
+    }
+
+    function getVisibleQuestions() {
+      if (appState.filter === "all") return QUESTIONS;
+      if (appState.filter === "wrong") {
+        return QUESTIONS.filter((q) => appState.answers[q.id] !== q.answer);
+      }
+      return QUESTIONS.filter((q) => q.topic === appState.filter);
+    }
+
+    function renderQuestionsList() {
+      const list = getVisibleQuestions();
+      if (!list.length) {
+        dom.questionsList.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="text-base font-bold text-slate-800">Không có câu hỏi nào trong mục này.</p>
+            <button type="button" onclick="applyFilter('all')" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer">
+              Xem tất cả 60 câu
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const animateStagger = appState.staggerNextRender;
+      appState.staggerNextRender = false;
+
+      dom.questionsList.innerHTML = list
+        .map((q, idx) => {
+          const picked = appState.answers[q.id];
+          const isRight = appState.submitted && picked === q.answer;
+          const isWrong = appState.submitted && picked !== q.answer;
+          const isJustPickedQ = !appState.submitted && appState.lastPickedId === q.id;
+
+          let cardBorder = picked && !appState.submitted ? "border-emerald-300" : "border-slate-200";
+          let stateTag = "";
+
+          if (appState.submitted) {
+            if (isRight) {
+              cardBorder = "border-emerald-300";
+              stateTag = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Đúng</span>`;
+            } else {
+              cardBorder = "border-rose-300";
+              stateTag = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">${
+                picked ? "Sai" : "Chưa làm"
+              }</span>`;
+            }
+          } else if (picked) {
+            stateTag = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã chọn ${picked}</span>`;
+          }
+
+          const optionsMarkup = ["A", "B", "C", "D"]
+            .map((optKey) => {
+              const text = q.options[optKey];
+              const chosen = picked === optKey;
+              const rightOpt = q.answer === optKey;
+              const bounceNow = isJustPickedQ && appState.lastPickedOpt === optKey;
+
+              let btnCls = "bg-slate-50/90 hover:bg-emerald-50/50 hover:border-emerald-300 border-slate-200 text-slate-800";
+              let badgeCls = "bg-white border-slate-300 text-slate-700";
+
+              if (!appState.submitted) {
+                if (chosen) {
+                  btnCls = `bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500/25 ${
+                    bounceNow ? "option-bounce-anim" : ""
+                  }`;
+                  badgeCls = "bg-emerald-600 border-emerald-600 text-white";
+                }
+              } else {
+                if (rightOpt) {
+                  btnCls = "bg-emerald-50 border-emerald-500 text-emerald-950 font-medium";
+                  badgeCls = "bg-emerald-600 border-emerald-600 text-white";
+                } else if (chosen && !rightOpt) {
+                  btnCls = "bg-rose-50 border-rose-500 text-rose-950";
+                  badgeCls = "bg-rose-600 border-rose-600 text-white";
+                } else {
+                  btnCls = "bg-slate-50/60 border-slate-200 text-slate-500 opacity-85";
+                }
+              }
+
+              return `
+                <button
+                  type="button"
+                  id="opt-${q.id}-${optKey}"
+                  ${appState.submitted ? "disabled" : ""}
+                  onclick="chooseAnswer(${q.id}, '${optKey}', event)"
+                  class="relative overflow-hidden w-full text-left p-3.5 rounded-xl border transition-all duration-150 flex items-start gap-3 ${btnCls} ${
+                    appState.submitted ? "cursor-default" : "cursor-pointer active:scale-[0.99]"
+                  }"
+                >
+                  <span id="badge-${q.id}-${optKey}" class="w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">
+                    ${optKey}
+                  </span>
+                  <span class="text-sm leading-relaxed flex-1">${text}</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          const explanationBox = appState.submitted
+            ? `
+              <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="font-bold text-emerald-700">Đáp án đúng: ${q.answer}</span>
+                  <span class="text-slate-400">•</span>
+                  <span class="font-semibold ${isWrong ? "text-rose-700" : "text-emerald-700"}">
+                    ${picked ? `Bạn chọn: ${picked}` : "Bạn chưa chọn"}
+                  </span>
+                </div>
+                <p class="text-slate-600"><strong class="text-slate-800">Giải thích:</strong> ${q.explanation}</p>
+              </div>
+            `
+            : "";
+
+          const staggerCls = animateStagger && idx < 15 ? "card-enter-anim" : "";
+          const staggerStyle = animateStagger && idx < 15 ? `style="animation-delay: ${idx * 35}ms;"` : "";
+
+          return `
+            <article id="q-card-${q.id}" ${staggerStyle} class="question-card ${staggerCls} bg-white rounded-2xl border ${cardBorder} shadow-xs p-4 sm:p-6 transition">
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Câu ${q.id}</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${LESSON_INFO[q.topic].short}</span>
+                </div>
+                ${stateTag}
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mb-3.5">${q.question}</h3>
+              <div class="space-y-2.5">${optionsMarkup}</div>
+              ${explanationBox}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderNavGrid() {
+      dom.navGrid.innerHTML = QUESTIONS.map((q) => {
+        const hasPick = Boolean(appState.answers[q.id]);
+        const blinkNow = !appState.submitted && appState.lastPickedId === q.id;
+        let cls = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+
+        if (!appState.submitted) {
+          if (hasPick) {
+            cls = `bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500 ${
+              blinkNow ? "nav-cell-blink" : ""
+            }`;
+          }
+        } else {
+          cls =
+            appState.answers[q.id] === q.answer
+              ? "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500"
+              : "bg-rose-600 text-white border-rose-600 hover:bg-rose-500";
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="jumpToQuestion(${q.id})"
+            class="h-8 rounded-lg border text-xs font-bold flex items-center justify-center transition cursor-pointer ${cls}"
+          >
+            ${q.id}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function jumpToQuestion(id) {
+      const card = document.getElementById(`q-card-${id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      applyFilter("all");
+      setTimeout(() => {
+        const el = document.getElementById(`q-card-${id}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 50);
+    }
+
+    function chooseAnswer(qId, optKey, evt) {
+      if (appState.submitted) return;
+      appState.answers[qId] = optKey;
+      appState.lastPickedId = qId;
+      appState.lastPickedOpt = optKey;
+
+      AudioEngine.playClick();
+      updateCounters();
+      renderQuestionsList();
+      renderNavGrid();
+
+      triggerRipple(document.getElementById(`opt-${qId}-${optKey}`), evt);
+      triggerSparks(document.getElementById(`badge-${qId}-${optKey}`));
+    }
+
+    function applyFilter(filterName) {
+      if (filterName === "wrong" && !appState.submitted) return;
+      appState.filter = filterName;
+
+      document.querySelectorAll(".filter-tab").forEach((tab) => {
+        const k = tab.getAttribute("data-filter");
+        const active = k === filterName;
+        if (k === "wrong") {
+          tab.className = active
+            ? "filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white transition cursor-pointer"
+            : "filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer";
+          if (appState.submitted) tab.classList.remove("hidden");
+        } else {
+          tab.className = active
+            ? "filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition cursor-pointer"
+            : "filter-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+        }
+      });
+
+      renderQuestionsList();
+    }
+
+    function gradeQuiz() {
+      let correct = 0;
+      const byLesson = {
+        bai4: { correct: 0, total: 0 },
+        bai5: { correct: 0, total: 0 },
+        bai6: { correct: 0, total: 0 }
+      };
+
+      for (const q of QUESTIONS) {
+        byLesson[q.topic].total += 1;
+        if (appState.answers[q.id] === q.answer) {
+          correct += 1;
+          byLesson[q.topic].correct += 1;
+        }
+      }
+
+      const total = QUESTIONS.length;
+      const score = Number(((correct / total) * 10).toFixed(2));
+      const percent = Math.round((correct / total) * 100);
+      const wrong = total - correct;
+      return { correct, total, wrong, score, percent, byLesson };
+    }
+
+    function showResults(res) {
+      dom.resultPanel.classList.remove("hidden");
+      dom.scoreDisplay.textContent = res.score.toFixed(2);
+      dom.correctDisplay.textContent = `${res.correct}/${res.total}`;
+      dom.percentDisplay.textContent = `${res.percent}%`;
+      dom.finishTimeDisplay.textContent = formatClock(appState.seconds);
+
+      if (res.score >= 8) {
+        dom.resultNote.textContent = "Chúc mừng bạn đạt điểm cao! Kiến thức ôn tập của bạn rất vững vàng.";
+        triggerConfetti();
+      } else if (res.score >= 5) {
+        dom.resultNote.textContent = "Bạn đã đạt mức khá/trung bình. Xem lại các câu sai và làm lại để nâng điểm nhé.";
+      } else {
+        dom.resultNote.textContent = "Hãy đọc kỹ giải thích từng câu và bấm Làm lại bài để ôn tập thêm.";
+      }
+
+      dom.lessonBreakdown.innerHTML = ["bai4", "bai5", "bai6"]
+        .map((key) => {
+          const item = res.byLesson[key];
+          const lessonScore = ((item.correct / item.total) * 10).toFixed(2);
+          const pct = Math.round((item.correct / item.total) * 100);
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div class="text-xs font-bold text-slate-800">${LESSON_INFO[key].label}</div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-base font-extrabold text-slate-900">${lessonScore}đ (${item.correct}/${item.total})</span>
+                <span class="text-xs font-bold text-emerald-700">${pct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 mt-2 overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      dom.wrongCountBadge.textContent = String(res.wrong);
+      dom.wrongFilterTab.classList.remove("hidden");
+      dom.navWrongLegend.classList.remove("hidden");
+      dom.navWrongLegend.classList.add("inline-flex");
+    }
+
+    async function submitQuiz() {
+      if (appState.submitted) {
+        dom.resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const done = Object.keys(appState.answers).length;
+      const missing = QUESTIONS.length - done;
+      if (missing > 0) {
+        const goAhead = await openConfirmBox({
+          title: `Còn ${missing} câu chưa trả lời`,
+          message: `Bạn mới chọn ${done}/60 câu. Các câu chưa chọn sẽ tính là sai. Bạn muốn nộp luôn hay quay lại làm tiếp?`,
+          okText: "Nộp luôn",
+          cancelText: "Quay lại làm tiếp"
+        });
+        if (!goAhead) return;
+      }
+
+      appState.submitted = true;
+      appState.lastPickedId = null;
+      appState.lastPickedOpt = null;
+      stopClock();
+
+      const res = gradeQuiz();
+      AudioEngine.playComplete(res.score >= 8);
+      showResults(res);
+      renderQuestionsList();
+      renderNavGrid();
+
+      const now = new Date();
+      const timeLabel = now.toLocaleString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      appState.history.unshift({
+        id: Date.now(),
+        timeLabel,
+        score: res.score,
+        correct: res.correct,
+        percent: res.percent,
+        seconds: appState.seconds
+      });
+      if (appState.history.length > 30) {
+        appState.history = appState.history.slice(0, 30);
+      }
+      writeHistory();
+      renderHistoryBox();
+
+      dom.resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function startQuizFromWelcome() {
+      appState.started = true;
+      appState.seconds = 0;
+      appState.staggerNextRender = true;
+      dom.timerDisplay.textContent = "00:00";
+
+      dom.startOverlay.classList.add("opacity-0", "pointer-events-none");
+      setTimeout(() => {
+        dom.startOverlay.classList.add("hidden");
+      }, 300);
+
+      spawnStartWave();
+      AudioEngine.playStart();
+      renderQuestionsList();
+      startClock();
+    }
+
+    async function retakeQuiz() {
+      const done = Object.keys(appState.answers).length;
+      if (!appState.submitted && done > 0) {
+        const ok = await openConfirmBox({
+          title: "Làm lại bài từ đầu?",
+          message: "Các đáp án đang chọn và thời gian hiện tại sẽ được đặt lại từ đầu. Bạn có muốn làm lại bài?",
+          okText: "Làm lại",
+          cancelText: "Giữ nguyên"
+        });
+        if (!ok) return;
+      }
+
+      appState.answers = {};
+      appState.submitted = false;
+      appState.started = true;
+      appState.seconds = 0;
+      appState.filter = "all";
+      appState.lastPickedId = null;
+      appState.lastPickedOpt = null;
+      appState.staggerNextRender = true;
+
+      dom.resultPanel.classList.add("hidden");
+      dom.wrongFilterTab.classList.add("hidden");
+      dom.navWrongLegend.classList.add("hidden");
+      dom.navWrongLegend.classList.remove("inline-flex");
+      dom.timerDisplay.textContent = "00:00";
+
+      spawnStartWave();
+      AudioEngine.playStart();
+      updateCounters();
+      applyFilter("all");
+      renderNavGrid();
+      startClock();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function clearAllHistory() {
+      if (!appState.history.length) return;
+      const ok = await openConfirmBox({
+        title: "Xóa lịch sử làm bài",
+        message: "Bạn có chắc muốn xóa toàn bộ lịch sử làm bài đã lưu trên trình duyệt không?",
+        okText: "Xóa lịch sử",
+        cancelText: "Hủy"
+      });
+      if (!ok) return;
+      appState.history = [];
+      writeHistory();
+      renderHistoryBox();
+    }
+
+    function attachEvents() {
+      dom.startBtn.addEventListener("click", startQuizFromWelcome);
+      dom.startSoundBtn.addEventListener("click", toggleSoundMode);
+      dom.soundToggleBtn.addEventListener("click", toggleSoundMode);
+      dom.submitBtn.addEventListener("click", submitQuiz);
+      dom.footerSubmitBtn.addEventListener("click", submitQuiz);
+      dom.retakeBtn.addEventListener("click", retakeQuiz);
+      dom.resultRetakeBtn.addEventListener("click", retakeQuiz);
+      dom.clearHistoryBtn.addEventListener("click", clearAllHistory);
+
+      dom.viewWrongBtn.addEventListener("click", () => {
+        applyFilter("wrong");
+        dom.questionsList.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyFilter(btn.getAttribute("data-filter"));
+        });
+      });
+    }
+
+    function initApp() {
+      syncSoundButtons();
+      readHistory();
+      renderHistoryBox();
+      updateCounters();
+      renderQuestionsList();
+      renderNavGrid();
+      attachEvents();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
